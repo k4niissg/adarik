@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أدارك — إدارة السوشيال ميديا</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0A0A0F;
+    --cream: #F5F2EC;
+    --gold: #C8A96E;
+    --gold-light: #E8D5A3;
+    --gold-pale: #FAF5E8;
+    --charcoal: #1C1C2E;
+    --muted: #6B6B7A;
+    --white: #FFFFFF;
+    --border: rgba(200, 169, 110, 0.25);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--ink);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.18s ease;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 1.2rem 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(200,169,110,0.12);
+    backdrop-filter: blur(20px);
+    background: rgba(10,10,15,0.75);
+  }
+  .logo {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.6rem; font-weight: 900;
+    color: var(--gold);
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--white); }
+  nav ul { list-style: none; display: flex; gap: 2rem; }
+  nav ul a {
+    color: rgba(255,255,255,0.65);
+    text-decoration: none;
+    font-size: 0.88rem; font-weight: 500;
+    transition: color 0.2s;
+  }
+  nav ul a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold);
+    color: var(--ink) !important;
+    padding: 0.5rem 1.3rem;
+    border-radius: 50px;
+    font-weight: 700 !important;
+    transition: background 0.2s, transform 0.15s !important;
+  }
+  .nav-cta:hover { background: var(--gold-light) !important; transform: scale(1.04); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    position: relative;
+    padding: 8rem 5% 5rem;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 55% at 20% 50%, rgba(200,169,110,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 80% 20%, rgba(200,169,110,0.05) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(200,169,110,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,169,110,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* floating shapes */
+  .shape {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(200,169,110,0.15);
+    animation: float 8s ease-in-out infinite;
+  }
+  .shape-1 { width: 320px; height: 320px; top: 10%; right: 8%; animation-delay: 0s; }
+  .shape-2 { width: 180px; height: 180px; bottom: 20%; right: 25%; animation-delay: -3s; }
+  .shape-3 { width: 80px; height: 80px; top: 60%; right: 5%; animation-delay: -5s; border-color: rgba(200,169,110,0.3); }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(5deg); }
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 700px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(200,169,110,0.1);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 0.4rem 1rem;
+    font-size: 0.8rem;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s ease both;
+  }
+  .badge-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  h1 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--gold);
+    position: relative;
+  }
+  h1 em::after {
+    content: '';
+    position: absolute;
+    bottom: 4px; right: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    border-radius: 2px;
+  }
+
+  .hero-desc {
+    font-size: 1.1rem; line-height: 1.8;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 2.5rem;
+    max-width: 560px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--ink);
+    padding: 0.85rem 2rem;
+    border-radius: 50px;
+    font-weight: 700; font-size: 1rem;
+    text-decoration: none;
+    border: none; cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .btn-secondary {
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 0.85rem 2rem;
+    border-radius: 50px;
+    font-weight: 500; font-size: 1rem;
+    text-decoration: none;
+    background: transparent;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-stats {
+    display: flex; gap: 3rem; margin-top: 4rem;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .stat-num {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 2rem; font-weight: 900; color: var(--gold);
+  }
+  .stat-label { font-size: 0.82rem; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* PLATFORMS */
+  .platforms {
+    padding: 3rem 5%;
+    border-top: 1px solid rgba(200,169,110,0.1);
+    border-bottom: 1px solid rgba(200,169,110,0.1);
+    background: rgba(200,169,110,0.03);
+  }
+  .platforms-label {
+    text-align: center;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+  .platforms-row {
+    display: flex; align-items: center; justify-content: center; gap: 3rem;
+    flex-wrap: wrap;
+  }
+  .platform-item {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+  }
+  .platform-item:hover { opacity: 1; }
+  .platform-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+  }
+  .platform-name { font-size: 0.75rem; color: rgba(255,255,255,0.5); }
+
+  /* SECTION COMMON */
+  section { padding: 6rem 5%; }
+  .section-tag {
+    display: inline-block;
+    background: rgba(200,169,110,0.1);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-size: 0.75rem;
+    padding: 0.3rem 1rem;
+    border-radius: 50px;
+    margin-bottom: 1.2rem;
+  }
+  .section-title {
+    font-family: 'Tajawal', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+  .section-desc {
+    font-size: 1rem; line-height: 1.8;
+    color: rgba(255,255,255,0.55);
+    max-width: 540px;
+  }
+  .text-gold { color: var(--gold); }
+
+  /* SERVICES */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+  .service-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200,169,110,0.12);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, rgba(200,169,110,0.08), transparent 70%);
+    border-radius: 0 20px 0 100%;
+  }
+  .service-card:hover {
+    border-color: rgba(200,169,110,0.4);
+    background: rgba(200,169,110,0.05);
+    transform: translateY(-4px);
+  }
+  .service-icon {
+    font-size: 2.2rem; margin-bottom: 1.2rem;
+    width: 60px; height: 60px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(200,169,110,0.08);
+    border-radius: 14px;
+  }
+  .service-card h3 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.2rem; font-weight: 700;
+    margin-bottom: 0.7rem;
+  }
+  .service-card p {
+    font-size: 0.88rem; line-height: 1.7;
+    color: rgba(255,255,255,0.5);
+  }
+  .service-arrow {
+    margin-top: 1.5rem;
+    color: var(--gold);
+    font-size: 0.85rem;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .service-card:hover .service-arrow { opacity: 1; }
+
+  /* PROCESS */
+  .process-section { background: rgba(200,169,110,0.03); }
+  .process-steps {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0; margin-top: 4rem;
+    position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 32px; right: 12%; left: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+  .step {
+    text-align: center;
+    padding: 0 1.5rem;
+    position: relative;
+  }
+  .step-num {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.4rem; font-weight: 900;
+    color: var(--gold);
+    position: relative; z-index: 1;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .step:hover .step-num { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .step p { font-size: 0.82rem; color: rgba(255,255,255,0.45); line-height: 1.6; }
+
+  /* PACKAGES */
+  .packages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+  .package-card {
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    border: 1px solid rgba(200,169,110,0.15);
+    background: rgba(255,255,255,0.03);
+    position: relative;
+    transition: transform 0.3s;
+  }
+  .package-card:hover { transform: translateY(-6px); }
+  .package-card.featured {
+    background: linear-gradient(135deg, rgba(200,169,110,0.15), rgba(200,169,110,0.05));
+    border-color: rgba(200,169,110,0.5);
+  }
+  .package-tag {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--ink);
+    font-size: 0.7rem; font-weight: 700;
+    padding: 0.25rem 0.8rem;
+    border-radius: 50px;
+    margin-bottom: 1.5rem;
+  }
+  .package-name {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.5rem; font-weight: 800;
+    margin-bottom: 0.3rem;
+  }
+  .package-desc { font-size: 0.82rem; color: rgba(255,255,255,0.45); margin-bottom: 1.5rem; }
+  .package-price {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 2.5rem; font-weight: 900; color: var(--gold);
+    margin-bottom: 0.3rem;
+  }
+  .package-price span { font-size: 1rem; font-weight: 400; color: rgba(255,255,255,0.4); }
+  .package-features { list-style: none; margin: 1.5rem 0 2rem; }
+  .package-features li {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.6);
+    padding: 0.45rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .package-features li::before { content: '✓'; color: var(--gold); font-weight: 700; flex-shrink: 0; }
+  .pkg-btn {
+    width: 100%; padding: 0.85rem;
+    border-radius: 50px;
+    font-weight: 700; font-size: 0.95rem;
+    cursor: pointer; border: none;
+    transition: all 0.2s;
+    font-family: 'Cairo', sans-serif;
+  }
+  .pkg-btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--white);
+  }
+  .pkg-btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .pkg-btn-filled { background: var(--gold); color: var(--ink); }
+  .pkg-btn-filled:hover { background: var(--gold-light); }
+
+  /* TESTIMONIALS */
+  .testimonials-section { background: rgba(200,169,110,0.02); }
+  .testimonials-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem; margin-top: 3.5rem;
+  }
+  .testimonial {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200,169,110,0.12);
+    border-radius: 20px;
+    padding: 2rem;
+  }
+  .stars { color: var(--gold); font-size: 0.9rem; margin-bottom: 1rem; letter-spacing: 2px; }
+  .testimonial-text {
+    font-size: 0.9rem; line-height: 1.8;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+  .testimonial-author { display: flex; align-items: center; gap: 12px; }
+  .author-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--charcoal));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1rem;
+    color: var(--ink);
+  }
+  .author-name { font-weight: 700; font-size: 0.9rem; }
+  .author-role { font-size: 0.78rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+  /* CTA */
+  .cta-section {
+    text-align: center;
+    padding: 7rem 5%;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(200,169,110,0.08), transparent);
+  }
+  .cta-section .section-title { font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 1.2rem; }
+  .cta-section .section-desc { margin: 0 auto 2.5rem; text-align: center; }
+  .cta-form {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    max-width: 480px; margin: 0 auto;
+    position: relative; z-index: 1;
+  }
+  .cta-input {
+    flex: 1; min-width: 220px;
+    padding: 0.85rem 1.2rem;
+    border-radius: 50px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    color: var(--white);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  .cta-input::placeholder { color: rgba(255,255,255,0.3); }
+  .cta-input:focus { border-color: var(--gold); }
+
+  /* FOOTER */
+  footer {
+    background: rgba(200,169,110,0.04);
+    border-top: 1px solid rgba(200,169,110,0.12);
+    padding: 3rem 5% 2rem;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem; margin-bottom: 3rem;
+  }
+  .footer-logo {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.8rem; font-weight: 900;
+    color: var(--gold); margin-bottom: 1rem;
+  }
+  .footer-logo span { color: var(--white); }
+  .footer-desc { font-size: 0.85rem; color: rgba(255,255,255,0.4); line-height: 1.7; }
+  .footer-col h4 { font-size: 0.85rem; font-weight: 700; margin-bottom: 1.2rem; color: rgba(255,255,255,0.7); }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.6rem; }
+  .footer-col ul a { font-size: 0.82rem; color: rgba(255,255,255,0.4); text-decoration: none; transition: color 0.2s; }
+  .footer-col ul a:hover { color: var(--gold); }
+  .footer-bottom {
+    border-top: 1px solid rgba(200,169,110,0.08);
+    padding-top: 1.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-bottom p { font-size: 0.78rem; color: rgba(255,255,255,0.25); }
+  .social-links { display: flex; gap: 12px; }
+  .social-link {
+    width: 34px; height: 34px;
+    border-radius: 50%; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; color: rgba(255,255,255,0.4);
+    text-decoration: none; transition: all 0.2s;
+  }
+  .social-link:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(30px); transition: all 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    nav ul { display: none; }
+    .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+    .process-steps::before { display: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .shape { display: none; }
+  }
+  @media (max-width: 480px) {
+    .footer-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">أدارك<span>.</span></div>
+  <ul>
+    <li><a href="#services">خدماتنا</a></li>
+    <li><a href="#process">كيف نعمل</a></li>
+    <li><a href="#packages">الباقات</a></li>
+    <li><a href="#testimonials">آراء العملاء</a></li>
+    <li><a href="#contact" class="nav-cta">ابدأ الآن</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="shape shape-1"></div>
+  <div class="shape shape-2"></div>
+  <div class="shape shape-3"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      نخدم أكثر من ١٢٠ علامة تجارية
+    </div>
+    <h1>
+      نُحوّل تواجدك الرقمي<br>
+      إلى <em>قوة حقيقية</em>
+    </h1>
+    <p class="hero-desc">
+      أدارك وكالة متخصصة في إدارة صفحات السوشيال ميديا — نبني المحتوى، نُدير المجتمع، ونُحلّل الأداء
+      لتنمو علامتك التجارية بثقة وانتظام.
+    </p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">ابدأ مشروعك ←</a>
+      <a href="#services" class="btn-secondary">اكتشف خدماتنا</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">+٣٠٠٪</div>
+        <div class="stat-label">متوسط نمو المتابعين</div>
+      </div>
+      <div>
+        <div class="stat-num">١٢٠+</div>
+        <div class="stat-label">عميل راضٍ</div>
+      </div>
+      <div>
+        <div class="stat-num">٤ سنوات</div>
+        <div class="stat-label">خبرة في السوق</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORMS -->
+<div class="platforms">
+  <p class="platforms-label">المنصات التي ندير عليها</p>
+  <div class="platforms-row">
+    <div class="platform-item">
+      <div class="platform-icon" style="background: linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045); font-size:1.6rem">📸</div>
+      <span class="platform-name">Instagram</span>
+    </div>
+    <div class="platform-item">
+      <div class="platform-icon" style="background: #1877F2">📘</div>
+      <span class="platform-name">Facebook</span>
+    </div>
+    <div class="platform-item">
+      <div class="platform-icon" style="background: #000000">🎵</div>
+      <span class="platform-name">TikTok</span>
+    </div>
+    <div class="platform-item">
+      <div class="platform-icon" style="background: #0077B5">💼</div>
+      <span class="platform-name">LinkedIn</span>
+    </div>
+    <div class="platform-item">
+      <div class="platform-icon" style="background: #1DA1F2">🐦</div>
+      <span class="platform-name">X (Twitter)</span>
+    </div>
+    <div class="platform-item">
+      <div class="platform-icon" style="background: #FF0000">▶️</div>
+      <span class="platform-name">YouTube</span>
+    </div>
+    <div class="platform-item">
+      <div class="platform-icon" style="background: #25D366">💬</div>
+      <span class="platform-name">WhatsApp</span>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="reveal">
+    <span class="section-tag">خدماتنا</span>
+    <h2 class="section-title">كل ما تحتاجه <span class="text-gold">تحت سقف واحد</span></h2>
+    <p class="section-desc">فريقنا المتخصص يتولى كل جانب من جوانب حضورك الرقمي بأعلى مستوى من الاحترافية.</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-icon">🎨</div>
+      <h3>إنتاج المحتوى الإبداعي</h3>
+      <p>تصميم جرافيك احترافي، كتابة محتوى جذاب بالعربية والإنجليزية، وإنتاج فيديو وريلز وقصص بجودة عالية تعكس هوية علامتك.</p>
+      <div class="service-arrow">اعرف أكثر ←</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">📅</div>
+      <h3>التخطيط والجدولة</h3>
+      <p>نضع خطة محتوى شهرية متكاملة، ننشرها في الأوقات المثلى على كل منصة لضمان أعلى مستوى من التفاعل والوصول.</p>
+      <div class="service-arrow">اعرف أكثر ←</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">💬</div>
+      <h3>إدارة المجتمع والتفاعل</h3>
+      <p>نرد على التعليقات والرسائل بسرعة واحترافية، نبني علاقات حقيقية مع جمهورك ونحوّل المتابعين إلى عملاء مخلصين.</p>
+      <div class="service-arrow">اعرف أكثر ←</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">📊</div>
+      <h3>الإعلانات المدفوعة</h3>
+      <p>نُدير حملات إعلانية مستهدفة على مختلف المنصات، نُحلّل النتائج ونُحسّن الأداء باستمرار لتحقيق أعلى عائد على الاستثمار.</p>
+      <div class="service-arrow">اعرف أكثر ←</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">📈</div>
+      <h3>التحليل والتقارير</h3>
+      <p>تقارير شهرية مفصّلة تُظهر نمو صفحاتك، التفاعل، الوصول، والتحويلات — مع توصيات عملية لتحسين الأداء.</p>
+      <div class="service-arrow">اعرف أكثر ←</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon">🤝</div>
+      <h3>التسويق بالمؤثرين</h3>
+      <p>نربطك بالمؤثرين المناسبين لجمهورك وصناعتك، وندير الحملات من البداية حتى قياس النتائج لتحقيق أقصى تأثير.</p>
+      <div class="service-arrow">اعرف أكثر ←</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process" class="process-section">
+  <div style="text-align:center" class="reveal">
+    <span class="section-tag">كيف نعمل</span>
+    <h2 class="section-title">٤ خطوات بسيطة <span class="text-gold">للنجاح</span></h2>
+    <p class="section-desc" style="margin: 0 auto;">منهجيتنا الواضحة تضمن لك نتائج قابلة للقياس منذ الأسبوع الأول.</p>
+  </div>
+  <div class="process-steps">
+    <div class="step reveal">
+      <div class="step-num">١</div>
+      <h3>الاستشارة والتحليل</h3>
+      <p>نفهم علامتك، جمهورك، ومنافسيك لنبني استراتيجية مخصصة لك.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">٢</div>
+      <h3>بناء الاستراتيجية</h3>
+      <p>نضع خطة محتوى متكاملة مع أهداف واضحة وقابلة للقياس.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">٣</div>
+      <h3>التنفيذ والنشر</h3>
+      <p>فريقنا ينفذ الخطة يومياً بمحتوى إبداعي يلامس جمهورك.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">٤</div>
+      <h3>التحليل والتحسين</h3>
+      <p>نراجع الأداء أسبوعياً ونُطوّر الاستراتيجية باستمرار.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<section id="packages">
+  <div class="reveal">
+    <span class="section-tag">الباقات</span>
+    <h2 class="section-title">اختر <span class="text-gold">الباقة المناسبة</span></h2>
+    <p class="section-desc">باقات مرنة تناسب جميع أحجام الأعمال من الناشئة حتى الكبيرة.</p>
+  </div>
+  <div class="packages-grid">
+    <div class="package-card reveal">
+      <div class="package-name">الأساسية</div>
+      <div class="package-desc">للأعمال الناشئة والمتاجر الصغيرة</div>
+      <div class="package-price">١٥٠٠ <span>ر.س / شهر</span></div>
+      <ul class="package-features">
+        <li>إدارة منصة واحدة</li>
+        <li>١٢ منشور شهرياً</li>
+        <li>تصميم جرافيك احترافي</li>
+        <li>الرد على التعليقات</li>
+        <li>تقرير شهري بسيط</li>
+        <li>استشارة شهرية</li>
+      </ul>
+      <button class="pkg-btn pkg-btn-outline">ابدأ بالأساسية</button>
+    </div>
+    <div class="package-card featured reveal">
+      <div class="package-tag">الأكثر طلباً ⭐</div>
+      <div class="package-name">الاحترافية</div>
+      <div class="package-desc">للأعمال المتوسطة التي تريد النمو</div>
+      <div class="package-price">٣٥٠٠ <span>ر.س / شهر</span></div>
+      <ul class="package-features">
+        <li>إدارة ٣ منصات</li>
+        <li>٢٥ منشور شهرياً + ريلز</li>
+        <li>كتابة محتوى احترافية</li>
+        <li>إدارة الرسائل والتعليقات</li>
+        <li>حملة إعلانية شهرية</li>
+        <li>تقارير أسبوعية</li>
+        <li>استشارات غير محدودة</li>
+      </ul>
+      <button class="pkg-btn pkg-btn-filled">ابدأ بالاحترافية</button>
+    </div>
+    <div class="package-card reveal">
+      <div class="package-name">المتكاملة</div>
+      <div class="package-desc">للمؤسسات والعلامات الكبيرة</div>
+      <div class="package-price">٧٠٠٠ <span>ر.س / شهر</span></div>
+      <ul class="package-features">
+        <li>إدارة جميع المنصات</li>
+        <li>محتوى غير محدود</li>
+        <li>إنتاج فيديو احترافي</li>
+        <li>إدارة كاملة ٢٤/٧</li>
+        <li>حملات إعلانية متعددة</li>
+        <li>تسويق بالمؤثرين</li>
+        <li>مدير حساب مخصص</li>
+        <li>تقارير يومية</li>
+      </ul>
+      <button class="pkg-btn pkg-btn-outline">ابدأ بالمتكاملة</button>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" class="testimonials-section">
+  <div style="text-align:center" class="reveal">
+    <span class="section-tag">آراء العملاء</span>
+    <h2 class="section-title">عملاؤنا <span class="text-gold">يتحدثون عنا</span></h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"بعد شهر واحد مع أدارك، تضاعف عدد متابعينا على إنستغرام ثلاث مرات. المحتوى الذي يقدمونه يعكس هوية علامتنا بشكل مثالي."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">س.م</div>
+        <div>
+          <div class="author-name">سارة المحمد</div>
+          <div class="author-role">مديرة متجر Noura Beauty</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"الحملات الإعلانية التي أداروها لنا حققت عائداً أضعاف ما توقعناه. فريق محترف ومتجاوب دائماً."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">خ.ع</div>
+        <div>
+          <div class="author-name">خالد العمري</div>
+          <div class="author-role">صاحب مطعم Fusion</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"التقارير الأسبوعية والشهرية تعطيني صورة واضحة عن أداء صفحاتي. أشعر أنني في يد أمينة ومحترفة."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">م.ر</div>
+        <div>
+          <div class="author-name">منال الرشيدي</div>
+          <div class="author-role">مديرة تسويق، شركة Al-Waha</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="contact" class="cta-section">
+  <div class="cta-bg"></div>
+  <div class="reveal" style="position:relative;z-index:1">
+    <span class="section-tag">ابدأ الآن</span>
+    <h2 class="section-title">جاهز لتنمية <span class="text-gold">علامتك التجارية؟</span></h2>
+    <p class="section-desc" style="text-align:center">استشارة مجانية ١٥ دقيقة نكتشف فيها كيف نرفع حضورك الرقمي إلى المستوى التالي.</p>
+    <div class="cta-form">
+      <input class="cta-input" type="text" placeholder="اسمك الكريم" />
+      <input class="cta-input" type="text" placeholder="رقم الجوال أو البريد" />
+    </div>
+    <div style="text-align:center;margin-top:1rem">
+      <a href="#" class="btn-primary" style="font-size:1rem">احجز استشارتك المجانية ←</a>
+      <p style="font-size:0.78rem;color:rgba(255,255,255,0.3);margin-top:1rem">لا يوجد التزام — استشارة مجانية وبدون شروط</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">أدارك<span>.</span></div>
+      <p class="footer-desc">وكالة رقمية متخصصة في إدارة السوشيال ميديا وبناء العلامات التجارية عبر الفضاء الرقمي.</p>
+      <div class="social-links" style="margin-top:1.2rem">
+        <a href="#" class="social-link">📸</a>
+        <a href="#" class="social-link">📘</a>
+        <a href="#" class="social-link">🐦</a>
+        <a href="#" class="social-link">💼</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>خدماتنا</h4>
+      <ul>
+        <li><a href="#">إنتاج المحتوى</a></li>
+        <li><a href="#">إدارة المجتمع</a></li>
+        <li><a href="#">الإعلانات المدفوعة</a></li>
+        <li><a href="#">التحليل والتقارير</a></li>
+        <li><a href="#">التسويق بالمؤثرين</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>الشركة</h4>
+      <ul>
+        <li><a href="#">من نحن</a></li>
+        <li><a href="#">فريقنا</a></li>
+        <li><a href="#">أعمالنا</a></li>
+        <li><a href="#">المدونة</a></li>
+        <li><a href="#">وظائف</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>تواصل معنا</h4>
+      <ul>
+        <li><a href="#">info@adarak.sa</a></li>
+        <li><a href="#">+966 5X XXX XXXX</a></li>
+        <li><a href="#">الرياض، المملكة العربية السعودية</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© ٢٠٢٥ أدارك. جميع الحقوق محفوظة.</p>
+    <p>صُنع بـ ❤️ للعلامات التجارية العربية</p>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    rx += (e.clientX - rx) * 0.12;
+    ry += (e.clientY - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+  });
+  function animRing() {
+    const mouse = { x: parseFloat(cursor.style.left) || 0, y: parseFloat(cursor.style.top) || 0 };
+    rx += (mouse.x - rx) * 0.12;
+    ry += (mouse.y - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => { ring.style.transform = 'translate(-50%,-50%) scale(1.6)'; ring.style.opacity = '0.8'; });
+    el.addEventListener('mouseleave', () => { ring.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.opacity = '0.5'; });
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => obs.observe(r));
+</script>
+</body>
+</html>
